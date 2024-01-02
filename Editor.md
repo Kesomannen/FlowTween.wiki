@@ -42,10 +42,23 @@ The tweener is a powerful component that can tween tons of properties without a 
 
 ## Tweens
 
-You can any number of tweens on a single Tweener, distinguished by their index.
+You can any number of tweens on a single Tweener, which are distinguished by their index.
 
-![Tweener](https://github.com/Kesomannen/FlowTween/assets/113015915/0ca599a7-0dc8-4aac-8822-e5ce5a429b15)
+![Tweener](https://github.com/Kesomannen/FlowTween/assets/113015915/95292e3f-ca5f-4d28-828e-85a93f2fd3b0)
+
+- **Target:** the target property of the tween. Make sure the game object has the required component on it. The tweener will warn you if it's missing, but won't add it forcefully.
+- Below the target data is shown. This depends on which target you chose, but usually it consists of a *Start* and an *End* section.
+
+    - **Relative:** whether or not the value to the left is constant, or affected by the current value of the **Source**.
+    - **Operation:** only applicable if **Relative** is true. What operation to use to get the relative value. For example, *Subtract* gives `Source Value - Value`.
+    - **Source:** only applicable if **Relative** is true. Here a component from another game object can be assigned to use as the **Source**. IF unassigned, a component on the Tweener's own game object is used.
+
+- **Settings:** a `TargetSettingsProperty` to apply to the resulting tween.
+- **Play On Enable:** plays the tween whenever OnEnable is called.
+- **Play On Disable:** plays the tween whenever the object is disabled using the `Disabling` system. **Does not trigger from normal OnDisable calls!**
+- **Reset On Disable:** only applicable if **Play On Disable** is true. If enabled, the target property is reset after the tween finishes after being triggered via the `Disabling` system. For example, if you shrink the object to have it disappear, the object will reset to its original size when it is finally disabled.
 
 
 ## Other Settings 
 
+- **Prevent Overlapping:** prevents multiple tweens from playing at once, unless they were started at the exact same time (for example using `PlayTweens(IEnumerable<int>)`)
