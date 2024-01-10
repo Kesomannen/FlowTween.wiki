@@ -5,4 +5,4 @@ Almost all public members are documented using XML comments, so that's where to 
 
 - [The API](https://github.com/Kesomannen/FlowTween/wiki/API)
 - [The Editor](https://github.com/Kesomannen/FlowTween/wiki/Editor)
-- [Extending FlowTween](https://github.com/Kesomannen/FlowTween/wiki/Extending_FlowTween)
+- [Extending FlowTween](https://github.com/Kesomannen/FlowTween/wiki/Extending-FlowTween)
