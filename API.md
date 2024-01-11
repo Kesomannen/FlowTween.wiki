@@ -25,6 +25,6 @@ They can also be created from code and reused wherever you want:
 ```cs
 public static readonly TweenSettings Pop = new() {
     Duration = 0.3f,
-    PresetEase = EaseType.BackOut
+    PresetEase = Ease.Out(EaseType.Back)
 }
 ```

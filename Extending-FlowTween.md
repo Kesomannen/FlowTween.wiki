@@ -64,7 +64,7 @@ There are `ITweenFactory<T, in THolder>` implementations for all of the followin
 
 ## Composite factories
 
-Sometimes you only want to tween one part of a property, like the X position of an object. To do this, there is the `ICompositeTweenFactory<T, in THolder, TComponent, in TComponentId>`, which has two extra generic parameters. The first is the type of the components of the composite, for example `float` for a `Vector3`. The second is a type to identify the components of the composite, usually an enum. For `Vector3`, there is the `Axis` enum, which has the members `X`, `Y` and `Z`.
+Sometimes you only want to tween one part of a property, like the X position of an object. To do this, there is the `ICompositeTweenFactory`.
 
 ```cs
 public class MyComponent : MonoBehaviour {
@@ -85,10 +85,80 @@ public class MyComponent : MonoBehaviour {
 }
 ```
 
+A factory can implement multiple `ICompositeTweenFactory` interfaces, for instance `ColorTweenFactory` implements both for RGBA and HSV color spaces. Note that `.AsRGBA()` and `.AsHSV()` are needed, otherwise you'll get an error about an ambiguous method call.
+
+```cs
+[RequireComponent(typeof(SpriteRenderer))]
+public class MyComponent : MonoBehaviour {
+    void Start() {
+        var spriteRenderer = GetComponent<SpriteRenderer>();
+        var factory = new ColorTweenFactory<SpriteRenderer>(c => c.color, (c, v) => c.color = v);
+        // alternatively: var factory = SpriteRendererTweens.Color;
+
+        // Tween the sprite's red value to 0.5.
+        spriteRenderer.Tween(factory.AsRGBA(), RGBA.R, 0.5f).SetDuration(0.3f);
+
+        // Tween the sprite's brightness (a.k.a value) to 0.
+        spriteRenderer.Tween(factory.AsHSV(), HSV.V, 0).SetDuration(0.3f);
+    }
+}
+```
+
 ## ReflectionTweenFactory
 
+Creating tween factories can be tedious. To make it easier, there is the static `ReflectionTweenFactory` class, which uses reflection to dynamically create tween factories for any property.
 
+```cs
+public class MyComponent : MonoBehaviour {
+    public Color MyProperty;
+
+    void Start() {
+        var factory = ReflectionTweenFactory.Create<ColorTweenFactory<MyComponent>>("MyProperty");
+
+        // Shorthand for the above
+        factory = ColorTweenFactory<MyComponent>.From("MyProperty");
+
+        // Make the color hue shift over 1 second
+        this.Tween(factory.AsHSV(), HSV.H, 1).SetDuration(1).From(0).Loop();
+    }
+}
+```
+
+There are also a couple of methods that automatically choose an appropriate tween factory type based on the type of the property.
+The supported types for these are `float`, `Vector2`, `Vector3`, `Quaternion` and `Color`:
+
+```cs
+var factory = ReflectionTweenFactory.Create<Vector3, Transform>("position");
+transform.Tween(factory, new Vector3(5, 0, 0));
+
+// Shorthand for the above
+transform.Tween("position", new Vector3(5, 0, 0));
+```
+
+Since this uses reflection under the hood, the performance is significantly worse than using a manually created tween factory. It also doesn't provide any compile-time safety. Due to these reasons it's not recommended to use in production code.
 
 # Extending the Tweener
 
-## Adding tween targets
+You can add your own targets to the Tweener in order to support more properties. You *can* define your own target type by implementing `ITweenTarget<T, in THolder>`, but as with tween factories, there are built-in ones for most use cases. 
+
+To make a target available for the Tweener, it needs to be registered in `TweenerTargets` with an associated id. Because targets are not serializable, the registry resets every domain reload. To make sure your targets are always available, use the `[InitializeOnLoadMethod]` attribute.
+
+```cs
+[InitializeOnLoadMethod]
+static void RegisterTweenerTargets() {
+    // First create a factory to define the behavior of the target
+    var factory = ColorTweenFactory<Image>.From("color");
+
+    // The "FromTo" family of targets are the most common and simply
+    // tween between two values, using a factory passed in the constructor
+    // to get and set the property
+    var target = new ColorFromToTweenerTarget<Image>(factory);
+
+    // Naming scheme for ids is "<Component><Property>"
+    TweenerTargets.Register("ImageColor", target);
+}
+```
+
+Now you can use it like any other target:
+
+![Custom Tweener Target](image0.png)

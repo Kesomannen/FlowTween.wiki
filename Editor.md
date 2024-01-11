@@ -61,4 +61,4 @@ You can any number of tweens on a single Tweener, which are distinguished by the
 
 ## Other Settings 
 
-- **Prevent Overlapping:** prevents multiple tweens from playing at once, unless they were started at the exact same time (for example using `PlayTweens(IEnumerable<int>)`)
+- **Prevent Overlapping:** prevents multiple tweens from playing at once, unless they were started at the exact same time (for example when OnEnable tweens are triggered)
