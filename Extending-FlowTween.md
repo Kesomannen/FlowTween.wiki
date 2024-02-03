@@ -4,20 +4,26 @@ FlowTween is built with modularity and extensibility in mind, with all the inter
 
 # Tween Factories
 
-Tween factories simplify the process of creating tweens that animate a specific property. They have three parts: a getter, setter and lerp function (linear interpolation). You *can* define your own factory type by implementing `ITweenFactory<T, in THolder>`, but using one of the built-in ones is usually easier and works perfectly fine:
-
+Tween factories simplify the process of creating tweens that animate a specific property. They have three parts: a getter, setter and lerp function (linear interpolation). You *can* define your own factory type by implementing `ITweenFactory<T, in THolder>`, but most often the built-in ones will suffice and spare you some boilerplate.
 ```cs
 public class MyComponent : MonoBehaviour {
     public float MyProperty;
 
     void Start() {
-        var tweenFactory = new FloatTweenFactory<MyComponent>(
+        var tweenFactory = new TweenFactory<float, MyComponent>(
+            getter: component => component.MyProperty,
+            setter: (component, value) => component.MyProperty = value,
+            lerp: Mathf.LerpUnclamped
+        );
+ 
+        // using a built-in factory type
+        tweenFactory = new FloatTweenFactory<MyComponent>(
             getter: component => component.MyProperty,
             setter: (component, value) => component.MyProperty = value
         );
 
         // Tweens MyProperty to 10 over 1 second.
-        this.Tween(tweenFactory, 10).SetDuration(1);
+        this.Tween(tweenFactory , 10).SetDuration(1);
     }
 }
 ```
@@ -64,7 +70,7 @@ There are `ITweenFactory<T, in THolder>` implementations for all of the followin
 
 ## Composite factories
 
-Sometimes you only want to tween one part of a property, like the X position of an object. To do this, there is the `ICompositeTweenFactory`.
+Sometimes you only want to tween one part of a property, like the X position of an object. To do this, there is the `ICompositeTweenFactory`. It is already implemented for some of the built-in factory types.
 
 ```cs
 public class MyComponent : MonoBehaviour {
@@ -85,7 +91,7 @@ public class MyComponent : MonoBehaviour {
 }
 ```
 
-A factory can implement multiple `ICompositeTweenFactory` interfaces, for instance `ColorTweenFactory` implements both for RGBA and HSV color spaces. Note that `.AsRGBA()` and `.AsHSV()` are needed, otherwise you'll get an error about an ambiguous method call.
+A factory can implement multiple `ICompositeTweenFactory` interfaces, for instance `ColorTweenFactory` implements both for RGBA and HSV color spaces.
 
 ```cs
 [RequireComponent(typeof(SpriteRenderer))]
@@ -103,6 +109,8 @@ public class MyComponent : MonoBehaviour {
     }
 }
 ```
+
+Note that `.AsRGBA()` and `.AsHSV()` are needed, otherwise you can't compile to due an ambiguous call error.
 
 ## ReflectionTweenFactory
 
@@ -135,7 +143,7 @@ transform.Tween(factory, new Vector3(5, 0, 0));
 transform.Tween("position", new Vector3(5, 0, 0));
 ```
 
-Since this uses reflection under the hood, the performance is significantly worse than using a manually created tween factory. It also doesn't provide any compile-time safety. Due to these reasons it's not recommended to use in production code.
+Since this uses reflection under the hood (and a couple of heap allocations), the performance is significantly worse than using a manually created tween factory. It also doesn't provide any compile-time safety.
 
 # Extending the Tweener
 
